@@ -4,186 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f7f4">
-<title>My Reading Library</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#222;background:#f7f7f4}
-*{box-sizing:border-box}
-body{margin:0}
-header{padding:22px 18px 14px;max-width:920px;margin:auto}
-h1{font-size:25px;margin:0 0 5px}
-p{color:#666;margin:0;line-height:1.5}
-.wrap{max-width:920px;margin:auto;padding:0 16px 48px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}
-.stat,.panel,.book{background:#fff;border:1px solid #e8e8e2;border-radius:16px;padding:14px}
-.stat strong{display:block;font-size:23px}
-.stat span{font-size:12px;color:#777}
-h2{font-size:17px;margin:0 0 12px}
-h3{font-size:15px;margin:0 0 10px}
-.panel{margin-bottom:16px}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input,select,textarea,button{font:inherit;border-radius:10px;border:1px solid #ddd;padding:11px;background:#fff;color:#222;min-width:0}
-textarea{grid-column:1/-1;resize:vertical}
-button{cursor:pointer;background:#252525;color:#fff;border:0;font-weight:600;min-height:42px}
-button.light{background:#eee;color:#222}
-button.primary-soft{background:#e8eefc;color:#1e3a8a}
-button.bookmark-active{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
-button.danger{background:#b91c1c;color:#fff}
-button:disabled{opacity:.55;cursor:not-allowed}
-.full{grid-column:1/-1}
-.checkrow{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:#444;cursor:pointer;user-select:none}
-.checkrow input{width:18px;height:18px;margin:0;padding:0;flex-shrink:0}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.tools input{flex:1;min-width:150px}
-.booklist{display:grid;gap:10px}
-.book h3{font-size:16px;margin:0 0 3px;word-break:break-word}
-.bookrow{display:flex;gap:12px}
-.cover{width:76px;height:108px;object-fit:cover;border-radius:8px;background:#f0f0ec;border:1px solid #e8e8e2;flex-shrink:0}
-.coverfallback{width:76px;height:108px;display:grid;place-items:center;font-size:30px;border-radius:8px;background:#f0f0ec;border:1px solid #e8e8e2;flex-shrink:0}
-.bookbody{flex:1;min-width:0}
-.meta{font-size:12px;color:#777;margin-bottom:6px}
-.booktop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#f0f0ec;white-space:nowrap;height:max-content}
-.tag.file{background:#e8eefc;color:#1e3a8a;font-weight:600}
-.tag.accent{background:#dcfce7;color:#166534;font-weight:600}
-.tag.warn{background:#fef3c7;color:#92400e;font-weight:600}
-.progress{height:7px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0 8px}
-.progress i{display:block;height:100%;background:#555;transition:width .2s ease}
-.progress.goal i{background:#16a34a}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.actions button{font-size:12px;padding:8px 11px;min-height:36px}
-.empty{text-align:center;color:#777;padding:22px;background:#fff;border:1px dashed #e2e2da;border-radius:14px}
-.foot{font-size:12px;color:#777;text-align:center;margin-top:18px}
-.hint{font-size:12px;color:#666;margin-top:-4px}
-.err{font-size:12px;color:#b91c1c;margin:0}
-.filebox{grid-column:1/-1;border:1px dashed #d6d6cc;border-radius:12px;padding:10px;background:#fafaf7;display:flex;flex-direction:column;gap:6px}
-.filebox-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.filebox-row span{font-size:13px;color:#444;word-break:break-all}
-
-/* Dashboard & Analytics */
-.dash-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.dash-head h2{margin:0}
-.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.kpi{background:#fafaf7;border:1px solid #e8e8e2;border-radius:14px;padding:12px}
-.kpi strong{display:block;font-size:19px;color:#111;margin-bottom:2px}
-.kpi span{display:block;font-size:12px;color:#666}
-.kpi small{display:block;font-size:11px;color:#777;margin-top:3px}
-.dash-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:14px}
-.dash-card{background:#fafaf7;border:1px solid #e8e8e2;border-radius:14px;padding:12px}
-.dash-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.dash-card-head h3{margin:0;font-size:14px}
-.goal-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #e8e8e2;align-items:end}
-.goal-form[hidden]{display:none}
-.goal-form label{display:block;font-size:11px;color:#666;margin-bottom:3px}
-.goal-form input{padding:8px 10px;font-size:14px;width:100%}
-.goal-form button{min-height:38px;padding:8px 12px;font-size:12px}
-.chart-wrap{width:100%;overflow:hidden}
-.chart-wrap svg{display:block;width:100%;height:auto}
-.month-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.month-pill{background:#fff;border:1px solid #e8e8e2;border-radius:10px;padding:9px}
-.month-pill strong{display:block;font-size:16px}
-.month-pill span{font-size:11px;color:#666}
-.cat-list,.prog-list{display:grid;gap:9px}
-.cat-row{background:#fff;border:1px solid #e8e8e2;border-radius:10px;padding:9px 10px}
-.cat-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px}
-.stacked-bar{height:8px;background:#eee;border-radius:8px;overflow:hidden;display:flex}
-.stacked-bar i{display:block;height:100%}
-.seg-done{background:#16a34a}
-.seg-reading{background:#2563eb}
-.seg-unread{background:#cbd5e1}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#666;margin-top:8px}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.prog-item{background:#fff;border:1px solid #e8e8e2;border-radius:10px;padding:9px 10px}
-.prog-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
-.prog-top strong{word-break:break-word}
-.session-card{background:#fff;border:1px solid #e8e8e2;border-radius:14px;padding:12px 14px}
-.session-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.session-pill{font-size:11px;padding:3px 8px;border-radius:20px;background:#f4f4ef;color:#333}
-
-/* Modals & Toast */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;padding:14px;z-index:1000}
-.modal-backdrop[hidden]{display:none}
-.modal{background:#fff;border-radius:16px;border:1px solid #e8e8e2;width:100%;max-width:540px;max-height:92dvh;overflow-y:auto;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.modal-head h2{margin:0;word-break:break-word}
-.modal-close{background:#eee;color:#222;width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;font-size:18px;line-height:1;flex-shrink:0}
-.modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;grid-column:1/-1}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:12px;color:#666}
-
-/* Reader Modal */
-.reader-modal{max-width:920px;height:94dvh;max-height:94dvh;display:flex;flex-direction:column;padding:0;overflow:hidden}
-.reader-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e8e8e2;background:#fff}
-.reader-head h2{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reader-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid #e8e8e2;background:#fafaf7}
-.reader-tools button,.reader-tools select,.reader-tools input{font-size:12px;padding:6px 9px;min-height:34px}
-.pdf-nav-group,.pdf-zoom-group,.pdf-extra-group{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
-.pdf-page-input{width:60px;text-align:center;padding:5px 4px !important}
-.pdf-page-total,.pdf-zoom-label{font-size:12px;color:#555;padding:0 3px;white-space:nowrap}
-.pdf-search-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid #e8e8e2;background:#fff}
-.pdf-search-bar[hidden]{display:none}
-.pdf-search-bar input{flex:1;min-width:140px;font-size:13px;padding:6px 10px;min-height:34px}
-.pdf-search-bar button{font-size:12px;padding:6px 10px;min-height:34px}
-.pdf-search-info{font-size:12px;color:#555;white-space:nowrap}
-.reader-body{flex:1;overflow:auto;padding:18px;line-height:1.75;background:#fff;color:#222;-webkit-overflow-scrolling:touch}
-.reader-body.theme-sepia{background:#f5eedc;color:#3b2f1e}
-.reader-body.theme-dark{background:#191a1c;color:#e4e4e7}
-.reader-body.theme-dark a{color:#93c5fd}
-.reader-body.pdf-mode{padding:0;background:#e9e9e3}
-.reader-body.pdf-mode.theme-sepia{background:#e6dcc3}
-.reader-body.pdf-mode.theme-dark{background:#141517}
-.reader-text{max-width:68ch;margin:auto;white-space:pre-wrap;word-break:break-word}
-.reader-html{max-width:68ch;margin:auto;word-break:break-word}
-.reader-html img{max-width:100%;height:auto;border-radius:8px}
-.reader-html h1,.reader-html h2,.reader-html h3{line-height:1.35;margin-top:1.2em}
-.reader-pdf{width:100%;height:100%;border:0;min-height:60dvh;background:#eee}
-
-/* PDF.js Canvas + Text Layer */
-.pdf-stage{width:100%;min-height:100%;padding:12px;display:flex;flex-direction:column;align-items:center}
-.pdf-page-wrap{position:relative;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);margin:auto;flex-shrink:0}
-.reader-body.theme-sepia .pdf-page-wrap canvas{filter:sepia(0.18) brightness(0.98)}
-.pdf-page-wrap canvas{display:block}
-.pdf-page-wrap .textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;opacity:1;-webkit-text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
-.pdf-page-wrap .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
-.pdf-page-wrap .textLayer ::selection{background:rgba(37,99,235,.28)}
-.pdf-page-wrap .textLayer mark.pdf-match{background:rgba(250,204,21,.55);color:transparent;border-radius:2px}
-.pdf-page-wrap .textLayer mark.pdf-match.active{background:rgba(249,115,22,.68);outline:2px solid rgba(234,88,12,.95)}
-
-.reader-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid #e8e8e2;background:#fff;font-size:12px;color:#666}
-.reader-foot button{font-size:12px;padding:7px 10px;min-height:34px}
-
-/* Highlights & Bookmarks */
-.highlight-card{border:1px solid #e8e8e2;border-radius:12px;padding:11px;background:#fafaf7}
-.highlight-card p{color:#222;font-size:14px;white-space:pre-line}
-
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#252525;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:1300;box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:90vw;text-align:center}
-.toast[hidden]{display:none}
-
-@media(max-width:740px){
- .dash-kpis{grid-template-columns:repeat(2,1fr)}
- .dash-grid{grid-template-columns:1fr}
-}
-
-@media(max-width:520px){
- form{grid-template-columns:1fr}
- .full,textarea,.checkrow,.modal-actions,.filebox{grid-column:auto}
- .stats{grid-template-columns:repeat(2,1fr);gap:8px}
- .stat{padding:11px}
- .stat strong{font-size:20px}
- .goal-form{grid-template-columns:1fr}
- input,select,textarea{font-size:16px}
- .reader-tools input,.pdf-search-bar input{font-size:15px}
- .reader-modal{height:97dvh;max-height:97dvh}
- .reader-body{padding:14px}
- .pdf-stage{padding:8px}
-}
-</style>
+<title>My Reading Library · v2.0</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
- <h1>📚 My Reading Library</h1>
- <p>आपकी किताबें, आपकी डिजिटल लाइब्रेरी, आपकी पढ़ाई और आपकी सीख — एक ही जगह।</p>
+ <h1>📚 My Reading Library <small class="ver-pill">v2.0</small></h1>
+ <p>आपकी किताबें, आपकी डिजिटल लाइब्रेरी, आपकी पढ़ाई और क्लाउड सिंक — एक ही जगह।</p>
 </header>
 
 <main class="wrap">
@@ -194,6 +23,44 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="stat"><strong id="unread">0</strong><span>पढ़ना बाकी</span></div>
  </section>
 
+ <!-- Google Drive Cloud Sync Panel -->
+ <section class="panel" id="driveSyncSection">
+  <div class="dash-head">
+   <h2>☁️ Google Drive Cloud Sync</h2>
+   <span id="driveConnBadge" class="tag">कनेक्ट नहीं</span>
+  </div>
+  <div id="driveOriginWarn" class="err" style="margin-bottom:10px" hidden></div>
+  <div class="sync-box">
+   <div class="field" style="margin-bottom:8px">
+    <label for="driveClientIdInput">Google OAuth 2.0 Client ID (Web Application — केवल Client ID, Secret नहीं)</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <input id="driveClientIdInput" style="flex:1;min-width:200px" placeholder="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com">
+     <button type="button" class="light" id="driveSaveClientBtn" style="min-height:40px">Client ID सेव करें</button>
+    </div>
+   </div>
+   <div class="sync-row">
+    <div id="driveAccountInfo" class="meta" style="margin:0">Google खाता कनेक्ट नहीं है।</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+     <button type="button" id="driveConnectBtn">Sign in with Google</button>
+     <button type="button" class="light" id="driveDisconnectBtn" hidden>Disconnect</button>
+    </div>
+   </div>
+   <div class="sync-status" id="driveLastSyncText">अंतिम सफल Sync: अभी तक नहीं</div>
+   <label class="checkrow" style="margin-top:6px">
+    <input id="driveAutoSyncCheck" type="checkbox">
+    <span>ऑनलाइन और कनेक्ट होने पर बदलाव अपने-आप सुरक्षित Sync करें (Auto-Sync)</span>
+   </label>
+   <div class="actions" style="margin-top:10px">
+    <button type="button" class="primary-soft" id="driveSyncBtn" disabled>🔄 Sync Now (दोनों ओर)</button>
+    <button type="button" class="light" id="driveUploadBtn" disabled>⬆️ Drive में बैकअप भेजें</button>
+    <button type="button" class="light" id="driveRestoreBtn" disabled>⬇️ Drive से वापस लाएँ</button>
+    <button type="button" class="light" id="driveRecoverSnapBtn" hidden>↩️ प्री-सिंक रिकवरी</button>
+   </div>
+   <div id="driveProgressLog" class="sync-log" hidden></div>
+   <p id="driveErrorText" class="err" style="margin-top:8px" hidden></p>
+  </div>
+ </section>
+
  <!-- Personal Reading Dashboard & Analytics -->
  <section class="panel" id="dashboardSection">
   <div class="dash-head">
@@ -202,29 +69,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
   <div id="dashContent">
    <div class="dash-kpis">
-    <div class="kpi">
-     <strong id="dashTotalTime">0 मिनट</strong>
-     <span>कुल पढ़ाई का समय</span>
-     <small id="dashSessionCount">0 सेशन</small>
-    </div>
-    <div class="kpi">
-     <strong id="dashTotalPages">0</strong>
-     <span>कुल पढ़े गए पेज</span>
-     <small id="dashPagesSub">किताबों की प्रगति से</small>
-    </div>
-    <div class="kpi">
-     <strong id="dashStreak">0 दिन</strong>
-     <span>दैनिक रीडिंग स्ट्रीक</span>
-     <small id="dashBestStreak">सर्वश्रेष्ठ: 0 दिन</small>
-    </div>
-    <div class="kpi">
-     <strong id="dashTodayTime">0 मिनट</strong>
-     <span>आज की पढ़ाई</span>
-     <small id="dashTodayStatus">लक्ष्य बाकी</small>
-    </div>
+    <div class="kpi"><strong id="dashTotalTime">0 मिनट</strong><span>कुल पढ़ाई का समय</span><small id="dashSessionCount">0 सेशन</small></div>
+    <div class="kpi"><strong id="dashTotalPages">0</strong><span>कुल पढ़े गए पेज</span><small id="dashPagesSub">किताबों की प्रगति से</small></div>
+    <div class="kpi"><strong id="dashStreak">0 दिन</strong><span>दैनिक रीडिंग स्ट्रीक</span><small id="dashBestStreak">सर्वश्रेष्ठ: 0 दिन</small></div>
+    <div class="kpi"><strong id="dashTodayTime">0 मिनट</strong><span>आज की पढ़ाई</span><small id="dashTodayStatus">लक्ष्य बाकी</small></div>
    </div>
 
-   <!-- Daily Reading Goal -->
    <div class="dash-card" style="margin-bottom:14px">
     <div class="dash-card-head">
      <h3>🎯 दैनिक पढ़ाई लक्ष्य (Daily Reading Goal)</h3>
@@ -240,45 +90,28 @@ button:disabled{opacity:.55;cursor:not-allowed}
      <div class="progress goal"><i id="goalPagesBar" style="width:0%"></i></div>
     </div>
     <form id="goalForm" class="goal-form" hidden>
-     <div>
-      <label for="goalMinutesInput">दैनिक समय लक्ष्य (मिनट)</label>
-      <input id="goalMinutesInput" type="number" inputmode="numeric" min="5" max="1440" required>
-     </div>
-     <div>
-      <label for="goalPagesInput">दैनिक पेज लक्ष्य (0 = वैकल्पिक)</label>
-      <input id="goalPagesInput" type="number" inputmode="numeric" min="0" max="5000">
-     </div>
-     <div style="display:flex;gap:6px">
-      <button type="submit">सेव करें</button>
-      <button type="button" class="light" id="cancelGoalBtn">रद्द</button>
-     </div>
+     <div><label for="goalMinutesInput">दैनिक समय लक्ष्य (मिनट)</label><input id="goalMinutesInput" type="number" inputmode="numeric" min="5" max="1440" required></div>
+     <div><label for="goalPagesInput">दैनिक पेज लक्ष्य (0 = वैकल्पिक)</label><input id="goalPagesInput" type="number" inputmode="numeric" min="0" max="5000"></div>
+     <div style="display:flex;gap:6px"><button type="submit">सेव करें</button><button type="button" class="light" id="cancelGoalBtn">रद्द</button></div>
     </form>
    </div>
 
-   <!-- Weekly Activity Chart & Monthly Stats -->
    <div class="dash-grid">
     <div class="dash-card">
-     <div class="dash-card-head">
-      <h3>📅 साप्ताहिक रीडिंग गतिविधि (पिछले 7 दिन)</h3>
-     </div>
+     <div class="dash-card-head"><h3>📅 साप्ताहिक रीडिंग गतिविधि (पिछले 7 दिन)</h3></div>
      <div class="chart-wrap" id="weeklyChartWrap"></div>
      <div class="meta" id="weeklySummary" style="margin:6px 0 0"></div>
     </div>
     <div class="dash-card">
-     <div class="dash-card-head">
-      <h3 id="monthlyTitle">🗓️ मासिक आँकड़े</h3>
-     </div>
+     <div class="dash-card-head"><h3 id="monthlyTitle">🗓️ मासिक आँकड़े</h3></div>
      <div class="month-grid" id="monthlyStatsGrid"></div>
      <div class="meta" id="monthlyPrevNote" style="margin:8px 0 0"></div>
     </div>
    </div>
 
-   <!-- Category Stats & Individual Book Progress -->
    <div class="dash-grid" style="margin-bottom:0">
     <div class="dash-card">
-     <div class="dash-card-head">
-      <h3>🏷️ श्रेणी के अनुसार किताबें</h3>
-     </div>
+     <div class="dash-card-head"><h3>🏷️ श्रेणी के अनुसार किताबें</h3></div>
      <div class="cat-list" id="categoryStats"></div>
      <div class="legend" id="categoryLegend" hidden>
       <span><i class="seg-done"></i>पूरी हुई</span>
@@ -297,6 +130,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
  </section>
 
+ <!-- Add Book -->
  <section class="panel">
   <h2>＋ नई किताब जोड़ें</h2>
   <form id="bookForm">
@@ -304,20 +138,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <p class="full hint">किताब सेव करते ही इंटरनेट होने पर उसका Cover अपने आप खोजने की कोशिश होगी।</p>
    <input id="author" placeholder="लेखक का नाम">
    <select id="category">
-    <option>सामान्य</option>
-    <option>इतिहास</option>
-    <option>मनोविज्ञान</option>
-    <option>व्यक्तित्व विकास</option>
-    <option>विज्ञान और तकनीक</option>
-    <option>जीवनी</option>
-    <option>उपन्यास और कहानियाँ</option>
-    <option>व्यवसाय और करियर</option>
-    <option>दर्शन</option>
+    <option>सामान्य</option><option>इतिहास</option><option>मनोविज्ञान</option><option>व्यक्तित्व विकास</option><option>विज्ञान और तकनीक</option><option>जीवनी</option><option>उपन्यास और कहानियाँ</option><option>व्यवसाय और करियर</option><option>दर्शन</option>
    </select>
    <select id="status">
-    <option>पढ़ना बाकी</option>
-    <option>पढ़ रहे हैं</option>
-    <option>पूरी हुई</option>
+    <option>पढ़ना बाकी</option><option>पढ़ रहे हैं</option><option>पूरी हुई</option>
    </select>
    <input id="pages" type="number" inputmode="numeric" min="0" placeholder="कुल पेज (वैकल्पिक)">
    <input id="current" type="number" inputmode="numeric" min="0" placeholder="पढ़े गए पेज" value="0">
@@ -335,24 +159,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </form>
  </section>
 
+ <!-- Books List -->
  <section>
   <h2>मेरी किताबें</h2>
   <div class="tools">
    <input id="search" placeholder="किताब, लेखक या श्रेणी खोजें…">
-   <select id="filter">
-    <option value="all">सभी किताबें</option>
-    <option>पढ़ना बाकी</option>
-    <option>पढ़ रहे हैं</option>
-    <option>पूरी हुई</option>
-   </select>
-   <select id="typeFilter" aria-label="प्रारूप फ़िल्टर">
-    <option value="all">सभी प्रारूप</option>
-    <option value="digital">केवल ई-बुक फ़ाइलें</option>
-   </select>
+   <select id="filter"><option value="all">सभी किताबें</option><option>पढ़ना बाकी</option><option>पढ़ रहे हैं</option><option>पूरी हुई</option></select>
+   <select id="typeFilter" aria-label="प्रारूप फ़िल्टर"><option value="all">सभी प्रारूप</option><option value="digital">केवल ई-बुक फ़ाइलें</option></select>
   </div>
   <div id="books" class="booklist"></div>
  </section>
 
+ <!-- Daily Reading Tracker -->
  <section class="panel" style="margin-top:16px">
   <h2>⏱️ Daily Reading Tracker</h2>
   <p style="font-size:13px;margin-bottom:12px">आज आपने किस किताब को कितना पढ़ा, उसका रिकॉर्ड रखें।</p>
@@ -361,89 +179,48 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <input id="sessionDate" type="date" required>
    <input id="sessionMinutes" type="number" inputmode="numeric" min="1" max="1440" placeholder="समय (मिनट) *" required>
    <input id="sessionPages" type="number" inputmode="numeric" min="0" placeholder="आज पढ़े पेज" value="0">
-   <label class="checkrow">
-    <input id="syncBookPages" type="checkbox" checked>
-    <span>किताब के पढ़े गए पेज भी अपडेट करें</span>
-   </label>
+   <label class="checkrow"><input id="syncBookPages" type="checkbox" checked><span>किताब के पढ़े गए पेज भी अपडेट करें</span></label>
    <textarea id="sessionNote" rows="2" placeholder="आज क्या सीखा? (वैकल्पिक)"></textarea>
    <button class="full" type="submit">Reading Session सेव करें</button>
   </form>
   <div style="margin-top:16px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
     <h2 style="font-size:15px;margin:0">Reading History</h2>
-    <select id="sessionFilterBook" aria-label="किताब के अनुसार इतिहास फ़िल्टर" style="padding:6px 10px;font-size:12px">
-     <option value="all">सभी किताबें</option>
-    </select>
+    <select id="sessionFilterBook" aria-label="किताब के अनुसार इतिहास फ़िल्टर" style="padding:6px 10px;font-size:12px"><option value="all">सभी किताबें</option></select>
    </div>
    <div id="sessions" class="booklist"></div>
   </div>
  </section>
 
+ <!-- Local Backup & ZIP Archive Export -->
  <section class="panel" style="margin-top:16px">
-  <h2>डेटा बैकअप और स्टोरेज</h2>
-  <p style="font-size:13px;margin-bottom:8px">किताबों की सूची, नोट्स, हाइलाइट्स, PDF बुकमार्क, दैनिक लक्ष्य और Reading History JSON फ़ाइल में बैकअप होती है। जुड़ी हुई ई-बुक फ़ाइलें (PDF/EPUB/TXT) और कस्टम कवर इसी डिवाइस के IndexedDB में सुरक्षित रहते हैं।</p>
+  <h2>स्थानीय डेटा बैकअप और स्टोरेज</h2>
+  <p style="font-size:13px;margin-bottom:8px">किताबें, नोट्स, हाइलाइट्स, PDF बुकमार्क, दैनिक लक्ष्य और Reading History JSON फ़ाइल में बैकअप होती हैं। आप पूरा डेटा + ई-बुक फ़ाइलें एक <strong>ZIP आर्काइव</strong> में भी डाउनलोड कर सकते हैं।</p>
   <p id="storageStats" style="font-size:12px;color:#666;margin-bottom:10px"></p>
   <div class="actions">
-   <button type="button" id="export">बैकअप डाउनलोड करें</button>
-   <button type="button" class="light" id="importBtn">बैकअप वापस लाएँ</button>
+   <button type="button" id="export">JSON बैकअप डाउनलोड करें</button>
+   <button type="button" class="primary-soft" id="exportZipBtn">📦 पूरा डेटा + ई-बुक ZIP डाउनलोड करें</button>
+   <button type="button" class="light" id="importBtn">JSON बैकअप वापस लाएँ</button>
    <input id="file" type="file" accept=".json,application/json" hidden>
   </div>
  </section>
 
- <p class="foot">संस्करण 1.4 · Step 7: Personal Reading Dashboard &amp; Analytics · Offline personal digital library</p>
+ <p class="foot">संस्करण 2.0 · My Reading Library · Offline Digital Library, Advanced PDF.js Reader &amp; Google Drive Cloud Sync</p>
 </main>
 
 <!-- Edit Book Modal -->
 <div id="editModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
  <div class="modal">
-  <div class="modal-head">
-   <h2 id="editModalTitle">किताब संपादित करें</h2>
-   <button type="button" class="modal-close" data-close="editModal" aria-label="बंद करें">✕</button>
-  </div>
+  <div class="modal-head"><h2 id="editModalTitle">किताब संपादित करें</h2><button type="button" class="modal-close" data-close="editModal" aria-label="बंद करें">✕</button></div>
   <form id="editForm">
    <input id="editId" type="hidden">
-   <div class="field full">
-    <label for="editTitle">किताब का नाम *</label>
-    <input id="editTitle" required>
-   </div>
-   <div class="field">
-    <label for="editAuthor">लेखक का नाम</label>
-    <input id="editAuthor">
-   </div>
-   <div class="field">
-    <label for="editCategory">श्रेणी</label>
-    <select id="editCategory">
-     <option>सामान्य</option>
-     <option>इतिहास</option>
-     <option>मनोविज्ञान</option>
-     <option>व्यक्तित्व विकास</option>
-     <option>विज्ञान और तकनीक</option>
-     <option>जीवनी</option>
-     <option>उपन्यास और कहानियाँ</option>
-     <option>व्यवसाय और करियर</option>
-     <option>दर्शन</option>
-    </select>
-   </div>
-   <div class="field">
-    <label for="editStatus">स्थिति</label>
-    <select id="editStatus">
-     <option>पढ़ना बाकी</option>
-     <option>पढ़ रहे हैं</option>
-     <option>पूरी हुई</option>
-    </select>
-   </div>
-   <div class="field">
-    <label for="editPages">कुल पेज</label>
-    <input id="editPages" type="number" inputmode="numeric" min="0">
-   </div>
-   <div class="field">
-    <label for="editCurrent">पढ़े गए पेज</label>
-    <input id="editCurrent" type="number" inputmode="numeric" min="0">
-   </div>
-   <div class="field full">
-    <label for="editCover">कवर इमेज URL (वैकल्पिक)</label>
-    <input id="editCover" type="url" placeholder="https://...">
-   </div>
+   <div class="field full"><label for="editTitle">किताब का नाम *</label><input id="editTitle" required></div>
+   <div class="field"><label for="editAuthor">लेखक का नाम</label><input id="editAuthor"></div>
+   <div class="field"><label for="editCategory">श्रेणी</label><select id="editCategory"><option>सामान्य</option><option>इतिहास</option><option>मनोविज्ञान</option><option>व्यक्तित्व विकास</option><option>विज्ञान और तकनीक</option><option>जीवनी</option><option>उपन्यास और कहानियाँ</option><option>व्यवसाय और करियर</option><option>दर्शन</option></select></div>
+   <div class="field"><label for="editStatus">स्थिति</label><select id="editStatus"><option>पढ़ना बाकी</option><option>पढ़ रहे हैं</option><option>पूरी हुई</option></select></div>
+   <div class="field"><label for="editPages">कुल पेज</label><input id="editPages" type="number" inputmode="numeric" min="0"></div>
+   <div class="field"><label for="editCurrent">पढ़े गए पेज</label><input id="editCurrent" type="number" inputmode="numeric" min="0"></div>
+   <div class="field full"><label for="editCover">कवर इमेज URL (वैकल्पिक)</label><input id="editCover" type="url" placeholder="https://..."></div>
    <div class="filebox">
     <div class="filebox-row">
      <button type="button" class="light" id="uploadCoverBtn">🖼️ डिवाइस से कवर चुनें</button>
@@ -460,10 +237,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     </div>
     <span id="editFileInfo" style="font-size:12px;color:#666"></span>
    </div>
-   <div class="field full">
-    <label for="editNotes">नोट</label>
-    <textarea id="editNotes" rows="3" placeholder="किताब से जुड़े मुख्य बिंदु या नोट लिखें…"></textarea>
-   </div>
+   <div class="field full"><label for="editNotes">नोट</label><textarea id="editNotes" rows="3" placeholder="किताब से जुड़े मुख्य बिंदु या नोट लिखें…"></textarea></div>
    <p id="editFormErr" class="err full" hidden></p>
    <div class="modal-actions">
     <button type="button" class="light" id="retryCoverBtn">कवर फिर से खोजें</button>
@@ -474,13 +248,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </div>
 
-<!-- Highlights & Learnings Modal -->
+<!-- Highlights Modal -->
 <div id="highlightsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="highlightsTitle">
  <div class="modal">
-  <div class="modal-head">
-   <h2 id="highlightsTitle">✨ हाइलाइट्स और सीख</h2>
-   <button type="button" class="modal-close" data-close="highlightsModal" aria-label="बंद करें">✕</button>
-  </div>
+  <div class="modal-head"><h2 id="highlightsTitle">✨ हाइलाइट्स और सीख</h2><button type="button" class="modal-close" data-close="highlightsModal" aria-label="बंद करें">✕</button></div>
   <form id="highlightForm" style="margin-bottom:14px">
    <input id="highlightBookId" type="hidden">
    <textarea id="highlightText" rows="3" placeholder="किताब की कोई खास लाइन, विचार या सीख लिखें…" required></textarea>
@@ -494,10 +265,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <!-- PDF Bookmarks Modal -->
 <div id="pdfBookmarksModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pdfBookmarksTitle" style="z-index:1100">
  <div class="modal">
-  <div class="modal-head">
-   <h2 id="pdfBookmarksTitle">📑 सेव किए गए PDF बुकमार्क</h2>
-   <button type="button" class="modal-close" data-close="pdfBookmarksModal" aria-label="बंद करें">✕</button>
-  </div>
+  <div class="modal-head"><h2 id="pdfBookmarksTitle">📑 सेव किए गए PDF बुकमार्क</h2><button type="button" class="modal-close" data-close="pdfBookmarksModal" aria-label="बंद करें">✕</button></div>
   <form id="pdfBookmarkForm" style="margin-bottom:12px">
    <input id="pdfBookmarkLabelInput" placeholder="वर्तमान पेज के लिए नोट/शीर्षक (वैकल्पिक)">
    <button type="submit">वर्तमान पेज बुकमार्क करें</button>
@@ -506,60 +274,46 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </div>
 
-<!-- Built-in Digital Reader Modal -->
+<!-- Reader Modal -->
 <div id="readerModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
  <div class="modal reader-modal">
-  <div class="reader-head">
-   <h2 id="readerTitle">📖 डिजिटल रीडर</h2>
-   <button type="button" class="modal-close" id="closeReaderBtn" aria-label="रीडर बंद करें">✕</button>
-  </div>
+  <div class="reader-head"><h2 id="readerTitle">📖 डिजिटल रीडर</h2><button type="button" class="modal-close" id="closeReaderBtn" aria-label="रीडर बंद करें">✕</button></div>
   <div class="reader-tools" id="readerTools">
-   <!-- Text / EPUB controls -->
    <button type="button" class="light" id="fontDownBtn" title="अक्षर छोटे करें">A-</button>
    <button type="button" class="light" id="fontUpBtn" title="अक्षर बड़े करें">A+</button>
-   <select id="readerTheme" aria-label="रीडिंग थीम">
-    <option value="light">सफ़ेद थीम</option>
-    <option value="sepia">सेपिया थीम</option>
-    <option value="dark">डार्क थीम</option>
-   </select>
+   <select id="readerTheme" aria-label="रीडिंग थीम"><option value="light">सफ़ेद थीम</option><option value="sepia">सेपिया थीम</option><option value="dark">डार्क थीम</option></select>
    <select id="chapterSelect" hidden aria-label="अध्याय चुनें" style="max-width:180px"></select>
    <button type="button" class="light" id="prevChapterBtn" hidden>◀ पिछला</button>
    <button type="button" class="light" id="nextChapterBtn" hidden>अगला ▶</button>
-
-   <!-- PDF.js controls -->
    <div class="pdf-nav-group" id="pdfNavGroup" hidden>
-    <button type="button" class="light" id="pdfPrevBtn" title="पिछला पेज" aria-label="पिछला पेज">◀</button>
+    <button type="button" class="light" id="pdfPrevBtn" aria-label="पिछला पेज">◀</button>
     <input id="pdfPageInput" class="pdf-page-input" type="number" inputmode="numeric" min="1" value="1" aria-label="पेज नंबर">
     <span id="pdfTotalPages" class="pdf-page-total">/ 0</span>
-    <button type="button" class="light" id="pdfNextBtn" title="अगला पेज" aria-label="अगला पेज">▶</button>
+    <button type="button" class="light" id="pdfNextBtn" aria-label="अगला पेज">▶</button>
    </div>
    <div class="pdf-zoom-group" id="pdfZoomGroup" hidden>
-    <button type="button" class="light" id="pdfZoomOutBtn" title="ज़ूम आउट">🔍-</button>
+    <button type="button" class="light" id="pdfZoomOutBtn">🔍-</button>
     <span id="pdfZoomLabel" class="pdf-zoom-label">फ़िट</span>
-    <button type="button" class="light" id="pdfZoomInBtn" title="ज़ूम इन">🔍+</button>
-    <button type="button" class="light" id="pdfZoomFitBtn" title="स्क्रीन में फ़िट करें">फ़िट</button>
+    <button type="button" class="light" id="pdfZoomInBtn">🔍+</button>
+    <button type="button" class="light" id="pdfZoomFitBtn">फ़िट</button>
    </div>
    <div class="pdf-extra-group" id="pdfExtraGroup" hidden>
-    <button type="button" class="light" id="pdfSearchToggleBtn" title="PDF में शब्द खोजें">🔎 खोजें</button>
-    <button type="button" class="light" id="pdfBookmarkBtn" title="इस पेज को बुकमार्क करें">🔖 बुकमार्क</button>
-    <button type="button" class="light" id="pdfBookmarksBtn" title="सेव किए बुकमार्क देखें">📑 सूची</button>
+    <button type="button" class="light" id="pdfSearchToggleBtn">🔎 खोजें</button>
+    <button type="button" class="light" id="pdfBookmarkBtn">🔖 बुकमार्क</button>
+    <button type="button" class="light" id="pdfBookmarksBtn">📑 सूची</button>
    </div>
-
    <button type="button" class="light" id="readerOpenExternalBtn">↗ नए टैब में खोलें</button>
    <button type="button" class="light" id="readerDownloadBtn">⬇ डाउनलोड</button>
   </div>
-
   <div class="pdf-search-bar" id="pdfSearchBar" hidden>
    <input id="pdfSearchInput" placeholder="PDF में शब्द या वाक्य खोजें…">
    <button type="button" id="pdfSearchGoBtn">खोजें</button>
-   <button type="button" class="light" id="pdfSearchPrevBtn" disabled title="पिछला परिणाम">◀</button>
-   <button type="button" class="light" id="pdfSearchNextBtn" disabled title="अगला परिणाम">▶</button>
+   <button type="button" class="light" id="pdfSearchPrevBtn" disabled>◀</button>
+   <button type="button" class="light" id="pdfSearchNextBtn" disabled>▶</button>
    <span id="pdfSearchInfo" class="pdf-search-info"></span>
    <button type="button" class="light" id="pdfSearchCloseBtn" aria-label="खोज बंद करें">✕</button>
   </div>
-
   <div class="reader-body" id="readerBody"></div>
-
   <div class="reader-foot">
    <span id="readerStatusText">तैयार</span>
    <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -570,358 +324,39 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </div>
 
-<!-- Confirm Modal -->
-<div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
- <div class="modal" style="max-width:420px">
-  <div class="modal-head">
-   <h2 id="confirmTitle">पुष्टि करें</h2>
-   <button type="button" class="modal-close" data-close="confirmModal" aria-label="बंद करें">✕</button>
-  </div>
-  <p id="confirmMessage" style="font-size:14px;color:#333"></p>
+<!-- Sync Conflict Resolution Modal -->
+<div id="conflictModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="conflictTitle" style="z-index:1150">
+ <div class="modal">
+  <div class="modal-head"><h2 id="conflictTitle">⚠️ Sync विवाद हल करें</h2><button type="button" class="modal-close" id="conflictCancelX" aria-label="बंद करें">✕</button></div>
+  <p style="font-size:13px;color:#444;margin-bottom:10px">नीचे दी गई किताबें इस डिवाइस और Google Drive दोनों पर बदली गई हैं। चुनें कि किसे रखना है:</p>
+  <div id="conflictList" class="booklist"></div>
   <div class="modal-actions">
-   <button type="button" class="light" data-close="confirmModal">रद्द करें</button>
-   <button type="button" id="confirmOkBtn" class="danger">हाँ, हटाएँ</button>
+   <button type="button" class="light" id="conflictCancelBtn">Sync रद्द करें</button>
+   <button type="button" id="conflictApplyBtn">चयन लागू करें और Sync पूरा करें</button>
   </div>
+ </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="z-index:1200">
+ <div class="modal" style="max-width:420px">
+  <div class="modal-head"><h2 id="confirmTitle">पुष्टि करें</h2><button type="button" class="modal-close" data-close="confirmModal" aria-label="बंद करें">✕</button></div>
+  <p id="confirmMessage" style="font-size:14px;color:#333"></p>
+  <div class="modal-actions"><button type="button" class="light" data-close="confirmModal">रद्द करें</button><button type="button" id="confirmOkBtn" class="danger">हाँ, आगे बढ़ें</button></div>
  </div>
 </div>
 
 <!-- Import Preview Modal -->
 <div id="importModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="importTitle">
  <div class="modal" style="max-width:460px">
-  <div class="modal-head">
-   <h2 id="importTitle">बैकअप इम्पोर्ट करें</h2>
-   <button type="button" class="modal-close" data-close="importModal" aria-label="बंद करें">✕</button>
-  </div>
+  <div class="modal-head"><h2 id="importTitle">बैकअप इम्पोर्ट करें</h2><button type="button" class="modal-close" data-close="importModal" aria-label="बंद करें">✕</button></div>
   <p id="importSummary" style="font-size:14px;color:#333;margin-bottom:8px"></p>
   <p style="font-size:12px;color:#666"><strong>मिलाएँ:</strong> केवल नई किताबें/सेशन जुड़ेंगे, आपका मौजूदा डेटा सुरक्षित रहेगा।<br><strong>बदलें:</strong> मौजूदा डेटा हटकर बैकअप डेटा लागू होगा।</p>
-  <div class="modal-actions">
-   <button type="button" class="light" data-close="importModal">रद्द करें</button>
-   <button type="button" class="light" id="importReplaceBtn">बदलें (Replace)</button>
-   <button type="button" id="importMergeBtn">मिलाएँ (Merge)</button>
-  </div>
+  <div class="modal-actions"><button type="button" class="light" data-close="importModal">रद्द करें</button><button type="button" class="light" id="importReplaceBtn">बदलें (Replace)</button><button type="button" id="importMergeBtn">मिलाएँ (Merge)</button></div>
  </div>
 </div>
 
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
-
-<script>
-const BOOKS_KEY='my-reading-library-v1';
-const SESSIONS_KEY='my-reading-sessions-v1';
-const GOALS_KEY='my-reading-goals-v1';
-const READER_PREF_KEY='my-reading-reader-prefs-v1';
-const STATUS_OPTS=['पढ़ना बाकी','पढ़ रहे हैं','पूरी हुई'];
-const PDFJS_VERSION='3.11.174';
-const PDFJS_SOURCES=[
- {
-  js:`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`,
-  worker:`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`
- },
- {
-  js:`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.js`,
-  worker:`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.js`
- }
-];
-const $=id=>document.getElementById(id);
-
-function uid(){
- if(typeof crypto!=='undefined' && typeof crypto.randomUUID==='function'){
-  return crypto.randomUUID();
- }
- return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-}
-
-function formatLocalYMD(dt){
- return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-}
-
-function getLocalDate(){
- return formatLocalYMD(new Date());
-}
-
-function parseLocalDate(ymd){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd||''))) return null;
- const [y,m,d]=ymd.split('-').map(Number);
- const dt=new Date(y,m-1,d);
- if(dt.getFullYear()!==y || dt.getMonth()!==m-1 || dt.getDate()!==d) return null;
- return dt;
-}
-
-function shiftLocalYMD(ymd,deltaDays){
- const dt=parseLocalDate(ymd);
- if(!dt) return ymd;
- dt.setDate(dt.getDate()+deltaDays);
- return formatLocalYMD(dt);
-}
-
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function formatBytes(bytes){
- const n=Number(bytes)||0;
- if(n<1024) return n+' B';
- if(n<1024*1024) return (n/1024).toFixed(1)+' KB';
- return (n/(1024*1024)).toFixed(2)+' MB';
-}
-
-function formatDuration(mins){
- const total=Math.max(0,Math.round(Number(mins)||0));
- if(total<60) return `${total} मिनट`;
- const h=Math.floor(total/60);
- const m=total%60;
- return m>0?`${h} घंटे ${m} मिनट`:`${h} घंटे`;
-}
-
-function detectFileType(file){
- const name=String(file.name||'').toLowerCase();
- const type=String(file.type||'').toLowerCase();
- if(name.endsWith('.pdf') || type==='application/pdf') return 'pdf';
- if(name.endsWith('.epub') || type==='application/epub+zip') return 'epub';
- if(name.endsWith('.md') || type==='text/markdown') return 'md';
- if(name.endsWith('.txt') || type.startsWith('text/')) return 'txt';
- return 'other';
-}
-
-function safeLoad(key,fallback){
- try{
-  const raw=localStorage.getItem(key);
-  if(!raw) return fallback;
-  const parsed=JSON.parse(raw);
-  return parsed??fallback;
- }catch(e){
-  return fallback;
- }
-}
-
-function safeSave(key,value){
- try{
-  localStorage.setItem(key,JSON.stringify(value));
-  return true;
- }catch(e){
-  showToast('स्टोरेज भर गया है या सेव नहीं हो सका। कृपया बैकअप डाउनलोड करें।');
-  return false;
- }
-}
-
-function normalizeBook(b){
- if(!b || typeof b!=='object') return null;
- const title=String(b.title??'').trim();
- if(!title) return null;
- const pages=Math.max(0,Number(b.pages)||0);
- const current=Math.max(0,Number(b.current)||0);
- const out={
-  ...b,
-  id:String(b.id||uid()),
-  title,
-  author:String(b.author??'').trim(),
-  category:String(b.category||'सामान्य').trim()||'सामान्य',
-  status:String(b.status||'पढ़ना बाकी'),
-  pages,
-  current:pages>0?Math.min(current,pages):current,
-  notes:String(b.notes??''),
-  cover:b.cover?String(b.cover):null,
-  coverLookupDone:Boolean(b.coverLookupDone)
- };
- if(Array.isArray(b.highlights)) out.highlights=b.highlights.filter(h=>h && h.text);
- if(Array.isArray(b.pdfBookmarks)){
-  out.pdfBookmarks=b.pdfBookmarks
-   .filter(bm=>bm && Number.isInteger(Number(bm.page)) && Number(bm.page)>0)
-   .map(bm=>({...bm,id:String(bm.id||uid()),page:Number(bm.page),label:String(bm.label||'')}));
- }
- return out;
-}
-
-function normalizeSession(s){
- if(!s || typeof s!=='object') return null;
- const date=String(s.date||'').trim();
- const minutes=Number(s.minutes);
- if(!parseLocalDate(date) || !Number.isFinite(minutes) || minutes<=0) return null;
- return {
-  ...s,
-  id:String(s.id||uid()),
-  bookId:String(s.bookId??''),
-  date,
-  minutes:Math.round(minutes),
-  pages:Math.max(0,Math.round(Number(s.pages)||0)),
-  note:String(s.note??'')
- };
-}
-
-function deduplicateSessions(list){
- const seen=new Set();
- const out=[];
- for(const item of (Array.isArray(list)?list:[])){
-  const norm=normalizeSession(item);
-  if(!norm || seen.has(norm.id)) continue;
-  seen.add(norm.id);
-  out.push(norm);
- }
- return out;
-}
-
-function normalizeGoals(g){
- const dailyMinutes=Math.max(5,Math.min(1440,Math.round(Number(g?.dailyMinutes)||30)));
- const dailyPages=Math.max(0,Math.min(5000,Math.round(Number(g?.dailyPages)||0)));
- return {dailyMinutes,dailyPages};
-}
-
-const rawBooks=safeLoad(BOOKS_KEY,[]);
-const rawSessions=safeLoad(SESSIONS_KEY,[]);
-let books=(Array.isArray(rawBooks)?rawBooks:[]).map(normalizeBook).filter(Boolean);
-let sessions=deduplicateSessions(rawSessions);
-let goals=normalizeGoals(safeLoad(GOALS_KEY,{dailyMinutes:30,dailyPages:0}));
-let showAllBookProgress=false;
-
-let toastTimer=null;
-function showToast(msg){
- const el=$('toast');
- el.textContent=msg;
- el.hidden=false;
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>{el.hidden=true;},3000);
-}
-
-/* IndexedDB Digital Storage Layer */
-const LibraryDB=(()=>{
- const DB_NAME='MyReadingLibraryDB';
- const DB_VERSION=1;
- let dbPromise=null;
-
- function open(){
-  if(typeof indexedDB==='undefined') return Promise.reject(new Error('IDB_UNAVAILABLE'));
-  if(dbPromise) return dbPromise;
-  dbPromise=new Promise((resolve,reject)=>{
-   try{
-    const req=indexedDB.open(DB_NAME,DB_VERSION);
-    req.onupgradeneeded=e=>{
-     const db=e.target.result;
-     if(!db.objectStoreNames.contains('files')) db.createObjectStore('files',{keyPath:'id'});
-     if(!db.objectStoreNames.contains('covers')) db.createObjectStore('covers',{keyPath:'id'});
-    };
-    req.onsuccess=e=>resolve(e.target.result);
-    req.onerror=e=>reject(e.target.error||new Error('IDB_OPEN_FAILED'));
-   }catch(err){
-    reject(err);
-   }
-  });
-  return dbPromise;
- }
-
- async function put(storeName,record){
-  const db=await open();
-  return new Promise((resolve,reject)=>{
-   const tx=db.transaction(storeName,'readwrite');
-   tx.objectStore(storeName).put(record);
-   tx.oncomplete=()=>resolve(true);
-   tx.onerror=e=>reject(e.target.error||new Error('IDB_PUT_FAILED'));
-  });
- }
-
- async function get(storeName,id){
-  if(!id) return null;
-  const db=await open();
-  return new Promise((resolve,reject)=>{
-   const tx=db.transaction(storeName,'readonly');
-   const req=tx.objectStore(storeName).get(id);
-   req.onsuccess=()=>resolve(req.result||null);
-   req.onerror=e=>reject(e.target.error||new Error('IDB_GET_FAILED'));
-  });
- }
-
- async function del(storeName,id){
-  if(!id) return;
-  const db=await open();
-  return new Promise((resolve,reject)=>{
-   const tx=db.transaction(storeName,'readwrite');
-   tx.objectStore(storeName).delete(id);
-   tx.oncomplete=()=>resolve(true);
-   tx.onerror=e=>reject(e.target.error||new Error('IDB_DEL_FAILED'));
-  });
- }
-
- async function stats(){
-  const db=await open();
-  const readStore=name=>new Promise(resolve=>{
-   const tx=db.transaction(name,'readonly');
-   const req=tx.objectStore(name).getAll();
-   req.onsuccess=()=>resolve(req.result||[]);
-   req.onerror=()=>resolve([]);
-  });
-  const [files,covers]=await Promise.all([readStore('files'),readStore('covers')]);
-  const bytes=files.reduce((a,f)=>a+(Number(f.size)||0),0)+covers.reduce((a,c)=>a+(Number(c.size)||0),0);
-  return {fileCount:files.length,coverCount:covers.length,bytes};
- }
-
- return {put,get,del,stats};
-})();
-
-/* Custom Cover Blob URL Cache */
-const coverUrlCache=new Map();
-async function resolveCustomCovers(visibleBooks){
- for(const b of visibleBooks){
-  if(!b.customCoverId || coverUrlCache.has(b.customCoverId)) continue;
-  try{
-   const rec=await LibraryDB.get('covers',b.customCoverId);
-   if(rec && rec.blob){
-    coverUrlCache.set(b.customCoverId,URL.createObjectURL(rec.blob));
-    const img=document.querySelector(`img[data-custom-cover="${CSS.escape(b.customCoverId)}"]`);
-    if(img) img.src=coverUrlCache.get(b.customCoverId);
-    else renderBooksOnly();
-   }
-  }catch(e){}
- }
-}
-
-function revokeCustomCover(coverId){
- if(coverId && coverUrlCache.has(coverId)){
-  URL.revokeObjectURL(coverUrlCache.get(coverId));
-  coverUrlCache.delete(coverId);
- }
-}
-
-async function refreshStorageStats(){
- try{
-  const s=await LibraryDB.stats();
-  $('storageStats').textContent=`ऑफ़लाइन डिजिटल स्टोरेज: ${s.fileCount} ई-बुक फ़ाइलें, ${s.coverCount} कस्टम कवर (${formatBytes(s.bytes)})`;
- }catch(e){
-  $('storageStats').textContent='ऑफ़लाइन फ़ाइल स्टोरेज (IndexedDB) इस ब्राउज़र मोड में उपलब्ध नहीं है।';
- }
-}
-
-function saveBooks(){
- safeSave(BOOKS_KEY,books);
- render();
-}
-
-function saveSessions(){
- sessions=deduplicateSessions(sessions);
- safeSave(SESSIONS_KEY,sessions);
- render();
-}
-
-/* Dashboard & Analytics Engine */
-const SHORT_DAYS=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
-
-function computeReadingAnalytics(){
- const uniqueSessions=deduplicateSessions(sessions);
- const today=getLocalDate();
- const todayDate=parseLocalDate(today);
-
- const byDate=new Map();
- const byBook=new Map();
- let totalMinutes=0;
- let totalSessionPages=0;
-
- for(const s of uniqueSessions){
-  totalMinutes+=s.minutes;
-  totalSessionPages+=s.pages;
-
-  if(!byDate.has(s.date)) byDate.set(s.date,{minutes:0,pages:0,count:0});
-  const dEntry=byDate.get(s.date);
-  dEntry.minutes+=s.minutes;
-  dEntry.pages+=s.pages;
-  dEntry.count++;
-
-  if(s.bookId){
-   if(!byBook.has(s.bookId)) byBook.set(s.bookId,{minutes:0,pages:0,count:0,lastDate:s.date});
-   
+<script defer src="app.js"></script>
+</body>
+</html>
