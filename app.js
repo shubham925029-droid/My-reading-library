@@ -2,6 +2,7 @@ const BOOKS_KEY='my-reading-library-v1';
 const SESSIONS_KEY='my-reading-sessions-v1';
 const GOALS_KEY='my-reading-goals-v1';
 const READER_PREF_KEY='my-reading-reader-prefs-v1';
+const UI_THEME_KEY='my-reading-ui-theme-v1';
 const DRIVE_META_KEY='my-reading-drive-meta-v1';
 const PRE_SYNC_SNAP_KEY='my-reading-pre-sync-backup-v1';
 
@@ -18,6 +19,35 @@ const PDFJS_SOURCES=[
  {js:`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.js`,worker:`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.js`}
 ];
 const $=id=>document.getElementById(id);
+
+/* App Light / Dark Theme Manager */
+function getInitialUiTheme(){
+ const saved=localStorage.getItem(UI_THEME_KEY);
+ if(saved==='light'||saved==='dark') return saved;
+ return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
+let currentUiTheme=getInitialUiTheme();
+function applyUiTheme(theme){
+ currentUiTheme=theme==='dark'?'dark':'light';
+ document.documentElement.setAttribute('data-theme',currentUiTheme);
+ const metaTheme=document.querySelector('meta[name="theme-color"]');
+ if(metaTheme) metaTheme.setAttribute('content',currentUiTheme==='dark'?'#0b1120':'#f5f3ee');
+ const btn=$('themeToggleBtn');
+ const lbl=$('themeToggleLabel');
+ if(lbl) lbl.textContent=currentUiTheme==='dark'?'लाइट':'डार्क';
+ if(btn){
+  btn.setAttribute('aria-pressed',currentUiTheme==='dark'?'true':'false');
+  btn.setAttribute('aria-label',currentUiTheme==='dark'?'लाइट थीम चालू करें':'डार्क थीम चालू करें');
+ }
+}
+applyUiTheme(currentUiTheme);
+if($('themeToggleBtn')){
+ $('themeToggleBtn').onclick=()=>{
+  const next=currentUiTheme==='dark'?'light':'dark';
+  localStorage.setItem(UI_THEME_KEY,next);
+  applyUiTheme(next);
+ };
+}
 
 function uid(){
  if(typeof crypto!=='undefined' && typeof crypto.randomUUID==='function') return crypto.randomUUID();
@@ -212,14 +242,14 @@ function computeReadingAnalytics(){
 
 function renderWeeklyChart(weekly,dailyGoalMinutes){
  const maxVal=Math.max(dailyGoalMinutes||30,...weekly.map(d=>d.minutes),10);
- const W=560,H=185,padL=32,padR=12,padT=22,padB=38,chartW=W-padL-padR,chartH=H-padT-padB,step=chartW/weekly.length,barW=Math.min(40,step*0.56);
+ const W=560,H=185,padL=34,padR=12,padT=22,padB=38,chartW=W-padL-padR,chartH=H-padT-padB,step=chartW/weekly.length,barW=Math.min(40,step*0.56);
  const goalY=padT+chartH-Math.min(1,(dailyGoalMinutes/maxVal))*chartH;
  const bars=weekly.map((d,i)=>{
   const barH=d.minutes>0?Math.max(4,(d.minutes/maxVal)*chartH):2,x=padL+i*step+(step-barW)/2,y=padT+chartH-barH;
-  const fill=d.minutes===0?'#e5e7eb':(d.minutes>=dailyGoalMinutes?'#16a34a':(d.isToday?'#2563eb':'#52525b'));
-  return `<g><title>${esc(`${d.dayName} (${d.shortDate}): ${d.minutes} मिनट, ${d.pages} पेज`)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="6" fill="${fill}"></rect><text x="${(x+barW/2).toFixed(1)}" y="${Math.max(12,y-5).toFixed(1)}" text-anchor="middle" font-size="11" fill="#444">${d.minutes>0?d.minutes+'m':'0'}</text><text x="${(x+barW/2).toFixed(1)}" y="${H-20}" text-anchor="middle" font-size="11" font-weight="${d.isToday?'700':'500'}" fill="${d.isToday?'#111':'#555'}">${esc(d.dayName)}</text><text x="${(x+barW/2).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#888">${esc(d.shortDate)}</text></g>`;
+  const barCls=d.minutes===0?'bar-empty':(d.minutes>=dailyGoalMinutes?'bar-met':(d.isToday?'bar-today':'bar-normal'));
+  return `<g><title>${esc(`${d.dayName} (${d.shortDate}): ${d.minutes} मिनट, ${d.pages} पेज`)}</title><rect class="${barCls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="6"></rect><text class="chart-val" x="${(x+barW/2).toFixed(1)}" y="${Math.max(12,y-5).toFixed(1)}" text-anchor="middle">${d.minutes>0?d.minutes+'m':'0'}</text><text class="chart-day${d.isToday?' today':''}" x="${(x+barW/2).toFixed(1)}" y="${H-20}" text-anchor="middle">${esc(d.dayName)}</text><text class="chart-date" x="${(x+barW/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(d.shortDate)}</text></g>`;
  }).join('');
- $('weeklyChartWrap').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="पिछले 7 दिनों की पढ़ाई"><line x1="${padL}" y1="${padT+chartH}" x2="${W-padR}" y2="${padT+chartH}" stroke="#d4d4ce"></line><line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W-padR}" y2="${goalY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 4"></line><text x="${padL-4}" y="${(goalY+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#b45309">${dailyGoalMinutes}m</text>${bars}</svg>`;
+ $('weeklyChartWrap').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="पिछले 7 दिनों की पढ़ाई"><line class="chart-axis" x1="${padL}" y1="${padT+chartH}" x2="${W-padR}" y2="${padT+chartH}"></line><line class="chart-goal-line" x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W-padR}" y2="${goalY.toFixed(1)}"></line><text class="chart-goal-label" x="${padL-4}" y="${(goalY+3).toFixed(1)}" text-anchor="end">${dailyGoalMinutes}m</text>${bars}</svg>`;
  $('weeklySummary').textContent=`इस सप्ताह कुल: ${formatDuration(weekly.reduce((a,d)=>a+d.minutes,0))} · ${weekly.reduce((a,d)=>a+d.pages,0)} पेज · ${weekly.filter(d=>d.minutes>0).length}/7 सक्रिय दिन`;
 }
 
@@ -310,7 +340,8 @@ function renderBooksOnly(){
   const hlCount=Array.isArray(b.highlights)?b.highlights.length:0,bmCount=Array.isArray(b.pdfBookmarks)?b.pdfBookmarks.length:0;
   const hasDigital=Boolean(b.fileId||b.driveFileId),fileLabel=hasDigital?`${String(b.fileType||'FILE').toUpperCase()}${b.fileSize?` · ${formatBytes(b.fileSize)}`:''}`:'';
   const lastPdfPage=(b.fileType==='pdf' && b.readerPos?.page)?b.readerPos.page:null;
-  return `<article class="book" data-book-id="${esc(b.id)}"><div class="bookrow">${coverHtml}<div class="bookbody"><div class="booktop"><div><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author||'लेखक अज्ञात')} · ${esc(b.category)}</div></div><div class="badges">${fileLabel?`<span class="tag file">${esc(fileLabel)}</span>`:''}<span class="tag">${esc(b.status)}</span></div></div>${b.pages>0?`<div class="meta">${b.current||0} / ${b.pages} पेज · ${pct}%</div><div class="progress"><i style="width:${pct}%"></i></div>`:(b.current>0?`<div class="meta">पढ़े गए पेज: ${b.current}</div>`:'')}${lastPdfPage?`<div class="meta">PDF अंतिम पढ़ा पेज: ${lastPdfPage}${bmCount?` · ${bmCount} बुकमार्क`:''}</div>`:(bmCount?`<div class="meta">${bmCount} PDF बुकमार्क</div>`:'')}${b.notes?`<p style="font-size:13px;white-space:pre-line">${esc(b.notes)}</p>`:''}<div class="actions">${hasDigital?`<button type="button" class="primary-soft" data-action="read" data-id="${esc(b.id)}">📖 पढ़ें</button>`:''}<button type="button" class="light" data-action="status" data-id="${esc(b.id)}">स्थिति बदलें</button><button type="button" class="light" data-action="pages" data-id="${esc(b.id)}">पेज अपडेट</button><button type="button" class="light" data-action="highlights" data-id="${esc(b.id)}">हाइलाइट्स${hlCount?` (${hlCount})`:''}</button><button type="button" class="light" data-action="edit" data-id="${esc(b.id)}">संपादित करें</button><button type="button" data-action="delete" data-id="${esc(b.id)}">हटाएँ</button></div></div></div></article>`;
+  const statusCls=b.status==='पूरी हुई'?'tag accent':(b.status==='पढ़ रहे हैं'?'tag warn':'tag');
+  return `<article class="book" data-book-id="${esc(b.id)}"><div class="bookrow">${coverHtml}<div class="bookbody"><div class="booktop"><div><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author||'लेखक अज्ञात')} · ${esc(b.category)}</div></div><div class="badges">${fileLabel?`<span class="tag file">${esc(fileLabel)}</span>`:''}<span class="${statusCls}">${esc(b.status)}</span></div></div>${b.pages>0?`<div class="meta">${b.current||0} / ${b.pages} पेज · ${pct}%</div><div class="progress"><i style="width:${pct}%"></i></div>`:(b.current>0?`<div class="meta">पढ़े गए पेज: ${b.current}</div>`:'')}${lastPdfPage?`<div class="meta">PDF अंतिम पढ़ा पेज: ${lastPdfPage}${bmCount?` · ${bmCount} बुकमार्क`:''}</div>`:(bmCount?`<div class="meta">${bmCount} PDF बुकमार्क</div>`:'')}${b.notes?`<p class="subtext" style="white-space:pre-line">${esc(b.notes)}</p>`:''}<div class="actions">${hasDigital?`<button type="button" class="primary-soft" data-action="read" data-id="${esc(b.id)}">📖 पढ़ें</button>`:''}<button type="button" class="light" data-action="status" data-id="${esc(b.id)}">स्थिति बदलें</button><button type="button" class="light" data-action="pages" data-id="${esc(b.id)}">पेज अपडेट</button><button type="button" class="light" data-action="highlights" data-id="${esc(b.id)}">हाइलाइट्स${hlCount?` (${hlCount})`:''}</button><button type="button" class="light" data-action="edit" data-id="${esc(b.id)}">संपादित करें</button><button type="button" class="danger" data-action="delete" data-id="${esc(b.id)}">हटाएँ</button></div></div></div></article>`;
  }).join(''):'<div class="empty">अभी कोई किताब नहीं मिली। ऊपर से अपनी पहली किताब जोड़ें।</div>';
  resolveCustomCovers(list);queueCoverLookups(list);
 }
@@ -320,7 +351,7 @@ function renderSessionsOnly(){
  const filtered=filterId==='all'?unique:unique.filter(s=>s.bookId===filterId);
  $('sessions').innerHTML=filtered.length?filtered.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>{
   const book=bookMap.get(s.bookId),title=book?book.title:(s.bookTitle||'हटाई गई किताब');
-  return `<article class="session-card"><div class="booktop"><div><h3 style="margin:0 0 2px;font-size:15px">${esc(title)}</h3><div class="session-badges"><span class="session-pill">📅 ${esc(s.date)}</span><span class="session-pill">⏱️ ${s.minutes} मिनट</span><span class="session-pill">📄 ${s.pages||0} पेज</span></div></div><button type="button" class="light" style="font-size:12px;padding:6px 10px;min-height:34px" data-action="delete-session" data-id="${esc(s.id)}">हटाएँ</button></div>${s.note?`<p style="font-size:13px;margin-top:8px;white-space:pre-line;color:#333">${esc(s.note)}</p>`:''}</article>`;
+  return `<article class="session-card"><div class="booktop"><div><h3 style="margin:0 0 2px;font-size:15px">${esc(title)}</h3><div class="session-badges"><span class="session-pill">📅 ${esc(s.date)}</span><span class="session-pill">⏱️ ${s.minutes} मिनट</span><span class="session-pill">📄 ${s.pages||0} पेज</span></div></div><button type="button" class="light btn-compact" data-action="delete-session" data-id="${esc(s.id)}">हटाएँ</button></div>${s.note?`<p class="session-note">${esc(s.note)}</p>`:''}</article>`;
  }).join(''):'<div class="empty">अभी कोई Reading Session सेव नहीं है।</div>';
 }
 
@@ -431,7 +462,7 @@ $('retryCoverBtn').onclick=async()=>{
 function openHighlightsModal(bookId,prefillPage=null){const b=books.find(x=>x.id===bookId);if(!b)return;$('highlightBookId').value=b.id;$('highlightsTitle').textContent=`✨ हाइलाइट्स — ${b.title}`;$('highlightPage').value=prefillPage>0?prefillPage:'';renderHighlightsList(b);$('highlightsModal').hidden=false;}
 function renderHighlightsList(book){
  const items=Array.isArray(book.highlights)?book.highlights:[];
- $('highlightsList').innerHTML=items.length?items.slice().reverse().map(h=>`<div class="highlight-card"><div class="booktop"><div class="meta">${esc(h.date||'')}${h.page?` · पेज ${esc(h.page)}`:''}</div><button type="button" class="light" style="font-size:11px;padding:4px 8px;min-height:28px" data-hl-delete="${esc(h.id)}">हटाएँ</button></div><p>${esc(h.text)}</p></div>`).join(''):'<div class="empty">अभी कोई हाइलाइट या सीख सेव नहीं है।</div>';
+ $('highlightsList').innerHTML=items.length?items.slice().reverse().map(h=>`<div class="highlight-card"><div class="booktop"><div class="meta">${esc(h.date||'')}${h.page?` · पेज ${esc(h.page)}`:''}</div><button type="button" class="light btn-xs" data-hl-delete="${esc(h.id)}">हटाएँ</button></div><p>${esc(h.text)}</p></div>`).join(''):'<div class="empty">अभी कोई हाइलाइट या सीख सेव नहीं है।</div>';
 }
 $('highlightForm').addEventListener('submit',e=>{
  e.preventDefault();const b=books.find(x=>x.id===$('highlightBookId').value);if(!b)return;const text=$('highlightText').value.trim();if(!text)return;
@@ -617,7 +648,7 @@ async function openReader(bookId){
  const ft=b.fileType||rec.ext||detectFileType(rec);activeReaderType=ft;
  $('readerTitle').textContent=`📖 ${b.title}`;$('chapterSelect').hidden=true;$('prevChapterBtn').hidden=true;$('nextChapterBtn').hidden=true;
  $('pdfNavGroup').hidden=true;$('pdfZoomGroup').hidden=true;$('pdfExtraGroup').hidden=true;$('pdfSearchBar').hidden=true;$('fontDownBtn').hidden=false;$('fontUpBtn').hidden=false;$('readerTheme').hidden=false;
- const body=$('readerBody');body.classList.remove('pdf-mode');body.style.padding='18px';applyReaderPrefs();
+ const body=$('readerBody');body.classList.remove('pdf-mode');body.style.padding='22px';applyReaderPrefs();
  body.innerHTML='<p style="text-align:center;padding:24px">लोड हो रहा है…</p>';$('readerModal').hidden=false;
  try{
   if(ft==='txt'||ft==='md'){
@@ -635,7 +666,7 @@ async function openReader(bookId){
     body.innerHTML='<div class="pdf-stage" id="pdfStage"></div>';await renderPdfPage(activePdfPage);
    }catch(pdfErr){
     activePdfDoc=null;body.classList.remove('pdf-mode');body.style.padding='14px';
-    body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;height:100%"><div class="empty"><p style="margin-bottom:8px">${pdfErr?.name==='PasswordException'?'यह PDF पासवर्ड से सुरक्षित है।':'PDF.js रीडर लोड नहीं हो सका ('+esc(pdfErr.message||'Error')+')।'}</p><p style="font-size:13px">ऊपर <strong>"नए टैब में खोलें"</strong> या <strong>"डाउनलोड"</strong> आज़माएँ।</p></div><iframe class="reader-pdf" src="${esc(activeReaderBlobUrl)}" title="${esc(b.title)}"></iframe></div>`;
+    body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;height:100%"><div class="empty"><p style="margin-bottom:8px">${pdfErr?.name==='PasswordException'?'यह PDF पासवर्ड से सुरक्षित है।':'PDF.js रीडर लोड नहीं हो सका ('+esc(pdfErr.message||'Error')+')।'}</p><p class="muted-note">ऊपर <strong>"नए टैब में खोलें"</strong> या <strong>"डाउनलोड"</strong> आज़माएँ।</p></div><iframe class="reader-pdf" src="${esc(activeReaderBlobUrl)}" title="${esc(b.title)}"></iframe></div>`;
     $('readerStatusText').textContent=`PDF · ${formatBytes(rec.size||0)}`;
    }
   }else if(ft==='epub'){
@@ -644,7 +675,7 @@ async function openReader(bookId){
   }else throw new Error('UNSUPPORTED_READER');
  }catch(err){
   body.classList.remove('pdf-mode');body.style.padding='18px';
-  body.innerHTML=`<div class="empty"><p style="margin-bottom:10px">इन-ऐप रीडर उपलब्ध नहीं हो पाया (${esc(err.message||'Error')})।</p><p style="font-size:13px">ऊपर <strong>"नए टैब में खोलें"</strong> या <strong>"डाउनलोड"</strong> से खोलें।</p></div>`;
+  body.innerHTML=`<div class="empty"><p style="margin-bottom:10px">इन-ऐप रीडर उपलब्ध नहीं हो पाया (${esc(err.message||'Error')})।</p><p class="muted-note">ऊपर <strong>"नए टैब में खोलें"</strong> या <strong>"डाउनलोड"</strong> से खोलें।</p></div>`;
   $('readerStatusText').textContent=b.fileName||'ई-बुक';
  }
 }
@@ -672,7 +703,7 @@ function toggleCurrentPdfBookmark(){
 }
 function renderPdfBookmarksModal(){
  const b=books.find(x=>x.id===activeReaderBookId);if(!b)return;const list=(Array.isArray(b.pdfBookmarks)?b.pdfBookmarks:[]).slice().sort((a,c)=>a.page-c.page);
- $('pdfBookmarksList').innerHTML=list.length?list.map(bm=>`<div class="highlight-card"><div class="booktop" style="align-items:center"><div><strong>पेज ${bm.page}</strong>${bm.label&&bm.label!==`पेज ${bm.page}`?` — ${esc(bm.label)}`:''}<div class="meta" style="margin:2px 0 0">${esc(bm.date||'')}</div></div><div style="display:flex;gap:6px"><button type="button" class="primary-soft" style="font-size:12px;padding:6px 10px;min-height:32px" data-bm-open="${bm.page}">खोलें</button><button type="button" class="light" style="font-size:12px;padding:6px 10px;min-height:32px" data-bm-del="${esc(bm.id)}">हटाएँ</button></div></div></div>`).join(''):'<div class="empty">अभी कोई PDF बुकमार्क सेव नहीं है।</div>';
+ $('pdfBookmarksList').innerHTML=list.length?list.map(bm=>`<div class="highlight-card"><div class="booktop" style="align-items:center"><div><strong>पेज ${bm.page}</strong>${bm.label&&bm.label!==`पेज ${bm.page}`?` — ${esc(bm.label)}`:''}<div class="meta" style="margin:2px 0 0">${esc(bm.date||'')}</div></div><div class="btn-cluster"><button type="button" class="primary-soft btn-compact" data-bm-open="${bm.page}">खोलें</button><button type="button" class="light btn-compact" data-bm-del="${esc(bm.id)}">हटाएँ</button></div></div></div>`).join(''):'<div class="empty">अभी कोई PDF बुकमार्क सेव नहीं है।</div>';
 }
 $('pdfBookmarkBtn').onclick=toggleCurrentPdfBookmark;
 $('pdfBookmarksBtn').onclick=()=>{if(!activeReaderBookId||!activePdfDoc)return;$('pdfBookmarkLabelInput').value='';renderPdfBookmarksModal();$('pdfBookmarksModal').hidden=false;};
@@ -871,9 +902,7 @@ $('file').onchange=async e=>{
 async function restorePendingBinaryAssets(targetBooks){
  if(!pendingImport) return;
  for(const b of targetBooks){
-  if(b.fileId && pendingImport.zipFiles?.has(b.fileId)){
-   await LibraryDB.put('files',pendingImport.zipFiles.get(b.fileId)).catch(()=>{});
-  }
+  if(b.fileId && pendingImport.zipFiles?.has(b.fileId)) await LibraryDB.put('files',pendingImport.zipFiles.get(b.fileId)).catch(()=>{});
   if(b.customCoverId && pendingImport.zipCovers?.has(b.customCoverId)){
    await LibraryDB.put('covers',pendingImport.zipCovers.get(b.customCoverId)).catch(()=>{});
    revokeCustomCover(b.customCoverId);
@@ -891,8 +920,7 @@ $('importMergeBtn').onclick=async()=>{
  showToast(`${addedList.length} नई किताबें${as?` और ${as} sessions`:''} जोड़े गए।`);
 };
 $('importReplaceBtn').onclick=async()=>{
- if(!pendingImport)return;
- books=pendingImport.books;
+ if(!pendingImport)return;books=pendingImport.books;
  await restorePendingBinaryAssets(books);
  if(pendingImport.hasSessions){sessions=deduplicateSessions(pendingImport.sessions);safeSave(SESSIONS_KEY,sessions);}
  if(pendingImport.goals){goals=pendingImport.goals;safeSave(GOALS_KEY,goals);}
@@ -922,9 +950,9 @@ function renderDriveUI(){
  if(isFileProto) $('driveOriginWarn').textContent='⚠️ आप फ़ाइल को file:// से खोल रहे हैं। Google Sign-In केवल HTTPS (जैसे GitHub Pages / Netlify) या http://localhost पर काम करता है।';
 
  const connected=Boolean(hasValidToken()||driveMeta.userEmail),activeSession=hasValidToken(),badge=$('driveConnBadge');
- if(activeSession){badge.textContent='कनेक्टेड';badge.className='tag accent';}
- else if(driveMeta.userEmail){badge.textContent='टोकन समाप्त (पुनः साइन-इन)';badge.className='tag warn';}
- else{badge.textContent='कनेक्ट नहीं';badge.className='tag';}
+ if(activeSession){badge.textContent='कनेक्टेड';badge.className='tag status-badge accent';}
+ else if(driveMeta.userEmail){badge.textContent='टोकन समाप्त (पुनः साइन-इन)';badge.className='tag status-badge warn';}
+ else{badge.textContent='कनेक्ट नहीं';badge.className='tag status-badge';}
 
  $('driveAccountInfo').textContent=driveMeta.userEmail?`खाता: ${driveMeta.userName?driveMeta.userName+' · ':''}${driveMeta.userEmail}`:'Google खाता कनेक्ट नहीं है।';
  $('driveConnectBtn').textContent=driveMeta.userEmail&&!activeSession?'पुनः कनेक्ट करें':'Sign in with Google';

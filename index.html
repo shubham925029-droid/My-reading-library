@@ -3,54 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f7f4">
+<meta name="theme-color" content="#f5f3ee">
+<meta name="mobile-web-app-capable" content="yes">
 <title>My Reading Library · v2.0</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
- <h1>📚 My Reading Library <small class="ver-pill">v2.0</small></h1>
- <p>आपकी किताबें, आपकी डिजिटल लाइब्रेरी, आपकी पढ़ाई और क्लाउड सिंक — एक ही जगह।</p>
+<header class="app-header">
+ <div class="header-inner">
+  <div class="brand-row">
+   <img class="brand-logo" src="icon.svg" alt="My Reading Library लोगो" width="48" height="48">
+   <div class="brand-text">
+    <h1>My Reading Library <small class="ver-pill">v2.0</small></h1>
+    <p class="tagline">आपकी किताबें, आपकी डिजिटल लाइब्रेरी, आपकी पढ़ाई और क्लाउड सिंक — एक ही जगह।</p>
+   </div>
+  </div>
+  <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="डार्क थीम चालू करें" aria-pressed="false">
+   <span class="theme-track" aria-hidden="true">
+    <svg class="theme-ico sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+    <svg class="theme-ico moon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span class="theme-thumb"></span>
+   </span>
+   <span id="themeToggleLabel">डार्क</span>
+  </button>
+ </div>
 </header>
 
+<div class="quick-nav-wrap">
+ <nav class="quick-nav" aria-label="त्वरित नेविगेशन">
+  <a href="#dashboardSection">📊 डैशबोर्ड</a>
+  <a href="#booksSection">📚 किताबें</a>
+  <a href="#addBookSection">＋ नई किताब</a>
+  <a href="#trackerSection">⏱️ ट्रैकर</a>
+  <a href="#driveSyncSection">☁️ Drive सिंक</a>
+  <a href="#backupSection">💾 बैकअप</a>
+ </nav>
+</div>
+
 <main class="wrap">
- <section class="stats">
-  <div class="stat"><strong id="total">0</strong><span>कुल किताबें</span></div>
-  <div class="stat"><strong id="done">0</strong><span>पूरी हुईं</span></div>
-  <div class="stat"><strong id="reading">0</strong><span>अभी पढ़ रहे हैं</span></div>
-  <div class="stat"><strong id="unread">0</strong><span>पढ़ना बाकी</span></div>
+ <section class="stats" aria-label="लाइब्रेरी सारांश">
+  <div class="stat stat-total">
+   <div class="stat-top"><span>कुल किताबें</span><span class="stat-dot"></span></div>
+   <strong id="total">0</strong>
+  </div>
+  <div class="stat stat-done">
+   <div class="stat-top"><span>पूरी हुईं</span><span class="stat-dot"></span></div>
+   <strong id="done">0</strong>
+  </div>
+  <div class="stat stat-reading">
+   <div class="stat-top"><span>अभी पढ़ रहे हैं</span><span class="stat-dot"></span></div>
+   <strong id="reading">0</strong>
+  </div>
+  <div class="stat stat-unread">
+   <div class="stat-top"><span>पढ़ना बाकी</span><span class="stat-dot"></span></div>
+   <strong id="unread">0</strong>
+  </div>
  </section>
 
  <!-- Google Drive Cloud Sync Panel -->
  <section class="panel" id="driveSyncSection">
   <div class="dash-head">
-   <h2>☁️ Google Drive Cloud Sync</h2>
-   <span id="driveConnBadge" class="tag">कनेक्ट नहीं</span>
+   <div class="panel-title-group">
+    <span class="panel-icon">☁️</span>
+    <div>
+     <h2>Google Drive Cloud Sync</h2>
+     <p class="panel-sub">Android मोबाइल और टैबलेट के बीच सुरक्षित सिंक</p>
+    </div>
+   </div>
+   <span id="driveConnBadge" class="tag status-badge">कनेक्ट नहीं</span>
   </div>
-  <div id="driveOriginWarn" class="err" style="margin-bottom:10px" hidden></div>
+  <div id="driveOriginWarn" class="alert-box warn" style="margin-bottom:10px" hidden></div>
   <div class="sync-box">
-   <div class="field" style="margin-bottom:8px">
+   <div class="field" style="margin-bottom:10px">
     <label for="driveClientIdInput">Google OAuth 2.0 Client ID (Web Application — केवल Client ID, Secret नहीं)</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-     <input id="driveClientIdInput" style="flex:1;min-width:200px" placeholder="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com">
-     <button type="button" class="light" id="driveSaveClientBtn" style="min-height:40px">Client ID सेव करें</button>
+    <div class="inline-input-row">
+     <input id="driveClientIdInput" placeholder="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com">
+     <button type="button" class="light" id="driveSaveClientBtn">Client ID सेव करें</button>
     </div>
    </div>
    <div class="sync-row">
-    <div id="driveAccountInfo" class="meta" style="margin:0">Google खाता कनेक्ट नहीं है।</div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <div id="driveAccountInfo" class="account-pill">Google खाता कनेक्ट नहीं है।</div>
+    <div class="btn-cluster">
      <button type="button" id="driveConnectBtn">Sign in with Google</button>
      <button type="button" class="light" id="driveDisconnectBtn" hidden>Disconnect</button>
     </div>
    </div>
    <div class="sync-status" id="driveLastSyncText">अंतिम सफल Sync: अभी तक नहीं</div>
-   <label class="checkrow" style="margin-top:6px">
+   <label class="checkrow" style="margin-top:8px">
     <input id="driveAutoSyncCheck" type="checkbox">
     <span>ऑनलाइन और कनेक्ट होने पर बदलाव अपने-आप सुरक्षित Sync करें (Auto-Sync)</span>
    </label>
-   <div class="actions" style="margin-top:10px">
+   <div class="actions" style="margin-top:12px">
     <button type="button" class="primary-soft" id="driveSyncBtn" disabled>🔄 Sync Now (दोनों ओर)</button>
     <button type="button" class="light" id="driveUploadBtn" disabled>⬆️ Drive में बैकअप भेजें</button>
     <button type="button" class="light" id="driveRestoreBtn" disabled>⬇️ Drive से वापस लाएँ</button>
@@ -64,8 +109,14 @@
  <!-- Personal Reading Dashboard & Analytics -->
  <section class="panel" id="dashboardSection">
   <div class="dash-head">
-   <h2>📊 Personal Reading Dashboard</h2>
-   <button type="button" class="light" id="toggleDashBtn" style="min-height:34px;padding:6px 11px;font-size:12px">छुपाएँ</button>
+   <div class="panel-title-group">
+    <span class="panel-icon">📊</span>
+    <div>
+     <h2>Personal Reading Dashboard</h2>
+     <p class="panel-sub">आपकी पढ़ाई की गति, स्ट्रीक और लक्ष्य</p>
+    </div>
+   </div>
+   <button type="button" class="light btn-compact" id="toggleDashBtn">छुपाएँ</button>
   </div>
   <div id="dashContent">
    <div class="dash-kpis">
@@ -78,21 +129,21 @@
    <div class="dash-card" style="margin-bottom:14px">
     <div class="dash-card-head">
      <h3>🎯 दैनिक पढ़ाई लक्ष्य (Daily Reading Goal)</h3>
-     <button type="button" class="light" id="editGoalBtn" style="min-height:32px;padding:5px 10px;font-size:12px">लक्ष्य बदलें</button>
+     <button type="button" class="light btn-compact" id="editGoalBtn">लक्ष्य बदलें</button>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap">
+    <div class="goal-summary-row">
      <span id="goalProgressText">आज: 0 / 30 मिनट (0%)</span>
      <span id="goalBadge" class="tag">प्रगति पर</span>
     </div>
     <div class="progress goal"><i id="goalProgressBar" style="width:0%"></i></div>
     <div id="goalPagesWrap" hidden>
-     <div style="font-size:12px;color:#555" id="goalPagesText"></div>
+     <div class="muted-note" id="goalPagesText"></div>
      <div class="progress goal"><i id="goalPagesBar" style="width:0%"></i></div>
     </div>
     <form id="goalForm" class="goal-form" hidden>
      <div><label for="goalMinutesInput">दैनिक समय लक्ष्य (मिनट)</label><input id="goalMinutesInput" type="number" inputmode="numeric" min="5" max="1440" required></div>
      <div><label for="goalPagesInput">दैनिक पेज लक्ष्य (0 = वैकल्पिक)</label><input id="goalPagesInput" type="number" inputmode="numeric" min="0" max="5000"></div>
-     <div style="display:flex;gap:6px"><button type="submit">सेव करें</button><button type="button" class="light" id="cancelGoalBtn">रद्द</button></div>
+     <div class="btn-cluster"><button type="submit">सेव करें</button><button type="button" class="light" id="cancelGoalBtn">रद्द</button></div>
     </form>
    </div>
 
@@ -122,7 +173,7 @@
     <div class="dash-card">
      <div class="dash-card-head">
       <h3>📈 किताबों की व्यक्तिगत प्रगति</h3>
-      <button type="button" class="light" id="toggleAllProgressBtn" hidden style="min-height:28px;padding:4px 9px;font-size:11px">सभी देखें</button>
+      <button type="button" class="light btn-xs" id="toggleAllProgressBtn" hidden>सभी देखें</button>
      </div>
      <div class="prog-list" id="bookProgressStats"></div>
     </div>
@@ -131,8 +182,16 @@
  </section>
 
  <!-- Add Book -->
- <section class="panel">
-  <h2>＋ नई किताब जोड़ें</h2>
+ <section class="panel" id="addBookSection">
+  <div class="dash-head" style="margin-bottom:10px">
+   <div class="panel-title-group">
+    <span class="panel-icon">＋</span>
+    <div>
+     <h2>नई किताब जोड़ें</h2>
+     <p class="panel-sub">किताब की जानकारी या PDF / EPUB / TXT फ़ाइल जोड़ें</p>
+    </div>
+   </div>
+  </div>
   <form id="bookForm">
    <input id="title" class="full" placeholder="किताब का नाम *" required>
    <p class="full hint">किताब सेव करते ही इंटरनेट होने पर उसका Cover अपने आप खोजने की कोशिश होगी।</p>
@@ -151,7 +210,7 @@
      <button type="button" class="light" id="pickAddFileBtn">📎 ई-बुक फ़ाइल जोड़ें (PDF / EPUB / TXT - वैकल्पिक)</button>
      <button type="button" class="light" id="clearAddFileBtn" hidden>हटाएँ</button>
     </div>
-    <span id="addFileInfo" style="font-size:12px;color:#666">कोई फ़ाइल चुनी नहीं गई है। फ़ाइल आपके डिवाइस पर ऑफ़लाइन सेव रहेगी।</span>
+    <span id="addFileInfo" class="muted-note">कोई फ़ाइल चुनी नहीं गई है। फ़ाइल आपके डिवाइस पर ऑफ़लाइन सेव रहेगी।</span>
     <input id="addBookFile" type="file" accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain,text/markdown" hidden>
    </div>
    <p id="bookFormErr" class="err full" hidden></p>
@@ -160,20 +219,29 @@
  </section>
 
  <!-- Books List -->
- <section>
-  <h2>मेरी किताबें</h2>
+ <section id="booksSection" class="books-section">
+  <div class="section-head">
+   <h2>📚 मेरी किताबें</h2>
+  </div>
   <div class="tools">
-   <input id="search" placeholder="किताब, लेखक या श्रेणी खोजें…">
+   <input id="search" placeholder="किताब, लेखक, श्रेणी या फ़ाइल खोजें…">
    <select id="filter"><option value="all">सभी किताबें</option><option>पढ़ना बाकी</option><option>पढ़ रहे हैं</option><option>पूरी हुई</option></select>
    <select id="typeFilter" aria-label="प्रारूप फ़िल्टर"><option value="all">सभी प्रारूप</option><option value="digital">केवल ई-बुक फ़ाइलें</option></select>
   </div>
-  <div id="books" class="booklist"></div>
+  <div id="books" class="booklist books-grid"></div>
  </section>
 
  <!-- Daily Reading Tracker -->
- <section class="panel" style="margin-top:16px">
-  <h2>⏱️ Daily Reading Tracker</h2>
-  <p style="font-size:13px;margin-bottom:12px">आज आपने किस किताब को कितना पढ़ा, उसका रिकॉर्ड रखें।</p>
+ <section class="panel" id="trackerSection" style="margin-top:18px">
+  <div class="dash-head" style="margin-bottom:10px">
+   <div class="panel-title-group">
+    <span class="panel-icon">⏱️</span>
+    <div>
+     <h2>Daily Reading Tracker</h2>
+     <p class="panel-sub">आज आपने किस किताब को कितना पढ़ा, उसका रिकॉर्ड रखें</p>
+    </div>
+   </div>
+  </div>
   <form id="sessionForm">
    <select id="sessionBook" class="full" required><option value="">किताब चुनें</option></select>
    <input id="sessionDate" type="date" required>
@@ -183,25 +251,33 @@
    <textarea id="sessionNote" rows="2" placeholder="आज क्या सीखा? (वैकल्पिक)"></textarea>
    <button class="full" type="submit">Reading Session सेव करें</button>
   </form>
-  <div style="margin-top:16px">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+  <div style="margin-top:18px">
+   <div class="history-head">
     <h2 style="font-size:15px;margin:0">Reading History</h2>
-    <select id="sessionFilterBook" aria-label="किताब के अनुसार इतिहास फ़िल्टर" style="padding:6px 10px;font-size:12px"><option value="all">सभी किताबें</option></select>
+    <select id="sessionFilterBook" aria-label="किताब के अनुसार इतिहास फ़िल्टर" class="compact-select"><option value="all">सभी किताबें</option></select>
    </div>
-   <div id="sessions" class="booklist"></div>
+   <div id="sessions" class="booklist sessions-grid"></div>
   </div>
  </section>
 
  <!-- Local Backup & ZIP Archive Export -->
- <section class="panel" style="margin-top:16px">
-  <h2>स्थानीय डेटा बैकअप और स्टोरेज</h2>
-  <p style="font-size:13px;margin-bottom:8px">किताबें, नोट्स, हाइलाइट्स, PDF बुकमार्क, दैनिक लक्ष्य और Reading History JSON फ़ाइल में बैकअप होती हैं। आप पूरा डेटा + ई-बुक फ़ाइलें एक <strong>ZIP आर्काइव</strong> में भी डाउनलोड कर सकते हैं।</p>
-  <p id="storageStats" style="font-size:12px;color:#666;margin-bottom:10px"></p>
+ <section class="panel" id="backupSection" style="margin-top:16px">
+  <div class="dash-head" style="margin-bottom:10px">
+   <div class="panel-title-group">
+    <span class="panel-icon">💾</span>
+    <div>
+     <h2>स्थानीय डेटा बैकअप और स्टोरेज</h2>
+     <p class="panel-sub">JSON और पूर्ण ई-बुक ZIP बैकअप प्रबंधन</p>
+    </div>
+   </div>
+  </div>
+  <p class="subtext" style="margin-bottom:8px">किताबें, नोट्स, हाइलाइट्स, PDF बुकमार्क, दैनिक लक्ष्य और Reading History JSON फ़ाइल में बैकअप होती हैं। आप पूरा डेटा + ई-बुक फ़ाइलें एक <strong>ZIP आर्काइव</strong> में भी डाउनलोड और रीस्टोर कर सकते हैं।</p>
+  <p id="storageStats" class="muted-note" style="margin-bottom:10px"></p>
   <div class="actions">
    <button type="button" id="export">JSON बैकअप डाउनलोड करें</button>
    <button type="button" class="primary-soft" id="exportZipBtn">📦 पूरा डेटा + ई-बुक ZIP डाउनलोड करें</button>
-   <button type="button" class="light" id="importBtn">JSON बैकअप वापस लाएँ</button>
-   <input id="file" type="file" accept=".json,application/json" hidden>
+   <button type="button" class="light" id="importBtn">JSON / ZIP बैकअप वापस लाएँ</button>
+   <input id="file" type="file" accept=".json,.zip,application/json,application/zip" hidden>
   </div>
  </section>
 
@@ -227,7 +303,7 @@
      <button type="button" class="light" id="removeCoverBtn" hidden>कस्टम कवर हटाएँ</button>
      <input id="editCoverFile" type="file" accept="image/*" hidden>
     </div>
-    <span id="editCoverInfo" style="font-size:12px;color:#666"></span>
+    <span id="editCoverInfo" class="muted-note"></span>
    </div>
    <div class="filebox">
     <div class="filebox-row">
@@ -235,7 +311,7 @@
      <button type="button" class="light" id="removeEditFileBtn" hidden>फ़ाइल हटाएँ</button>
      <input id="editBookFile" type="file" accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain,text/markdown" hidden>
     </div>
-    <span id="editFileInfo" style="font-size:12px;color:#666"></span>
+    <span id="editFileInfo" class="muted-note"></span>
    </div>
    <div class="field full"><label for="editNotes">नोट</label><textarea id="editNotes" rows="3" placeholder="किताब से जुड़े मुख्य बिंदु या नोट लिखें…"></textarea></div>
    <p id="editFormErr" class="err full" hidden></p>
@@ -316,7 +392,7 @@
   <div class="reader-body" id="readerBody"></div>
   <div class="reader-foot">
    <span id="readerStatusText">तैयार</span>
-   <div style="display:flex;gap:6px;flex-wrap:wrap">
+   <div class="btn-cluster">
     <button type="button" class="light" id="readerAddHighlightBtn">✨ हाइलाइट जोड़ें</button>
     <button type="button" class="light" id="readerUpdatePagesBtn">📄 पेज अपडेट</button>
    </div>
@@ -328,7 +404,7 @@
 <div id="conflictModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="conflictTitle" style="z-index:1150">
  <div class="modal">
   <div class="modal-head"><h2 id="conflictTitle">⚠️ Sync विवाद हल करें</h2><button type="button" class="modal-close" id="conflictCancelX" aria-label="बंद करें">✕</button></div>
-  <p style="font-size:13px;color:#444;margin-bottom:10px">नीचे दी गई किताबें इस डिवाइस और Google Drive दोनों पर बदली गई हैं। चुनें कि किसे रखना है:</p>
+  <p class="body-copy" style="margin-bottom:10px">नीचे दी गई किताबें इस डिवाइस और Google Drive दोनों पर बदली गई हैं। चुनें कि किसे रखना है:</p>
   <div id="conflictList" class="booklist"></div>
   <div class="modal-actions">
    <button type="button" class="light" id="conflictCancelBtn">Sync रद्द करें</button>
@@ -341,7 +417,7 @@
 <div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="z-index:1200">
  <div class="modal" style="max-width:420px">
   <div class="modal-head"><h2 id="confirmTitle">पुष्टि करें</h2><button type="button" class="modal-close" data-close="confirmModal" aria-label="बंद करें">✕</button></div>
-  <p id="confirmMessage" style="font-size:14px;color:#333"></p>
+  <p id="confirmMessage" class="body-copy"></p>
   <div class="modal-actions"><button type="button" class="light" data-close="confirmModal">रद्द करें</button><button type="button" id="confirmOkBtn" class="danger">हाँ, आगे बढ़ें</button></div>
  </div>
 </div>
@@ -350,8 +426,8 @@
 <div id="importModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="importTitle">
  <div class="modal" style="max-width:460px">
   <div class="modal-head"><h2 id="importTitle">बैकअप इम्पोर्ट करें</h2><button type="button" class="modal-close" data-close="importModal" aria-label="बंद करें">✕</button></div>
-  <p id="importSummary" style="font-size:14px;color:#333;margin-bottom:8px"></p>
-  <p style="font-size:12px;color:#666"><strong>मिलाएँ:</strong> केवल नई किताबें/सेशन जुड़ेंगे, आपका मौजूदा डेटा सुरक्षित रहेगा।<br><strong>बदलें:</strong> मौजूदा डेटा हटकर बैकअप डेटा लागू होगा।</p>
+  <p id="importSummary" class="body-copy" style="margin-bottom:8px"></p>
+  <p class="muted-note"><strong>मिलाएँ:</strong> केवल नई किताबें/सेशन जुड़ेंगे, आपका मौजूदा डेटा सुरक्षित रहेगा।<br><strong>बदलें:</strong> मौजूदा डेटा हटकर बैकअप डेटा लागू होगा।</p>
   <div class="modal-actions"><button type="button" class="light" data-close="importModal">रद्द करें</button><button type="button" class="light" id="importReplaceBtn">बदलें (Replace)</button><button type="button" id="importMergeBtn">मिलाएँ (Merge)</button></div>
  </div>
 </div>
